@@ -51,6 +51,9 @@ import java.util.zip.CRC32;
 
 public class TranslogWriter extends BaseTranslogReader implements Closeable {
 
+    /** Multiple of the buffer size at which an append blocks on the writer lock. Benchmark-only. */
+    private static final int FORCE_WRITE_MULTIPLIER = Integer.getInteger("es.translog.force_write_multiplier", 4);
+
     private final ShardId shardId;
     private final FileChannel checkpointChannel;
     private final Path checkpointPath;
@@ -263,7 +266,7 @@ public class TranslogWriter extends BaseTranslogReader implements Closeable {
     ) throws IOException {
         long bufferedBytesBeforeAdd = this.bufferedBytes;
         if (bufferedBytesBeforeAdd >= forceWriteThreshold) {
-            writeBufferedOps(Long.MAX_VALUE, bufferedBytesBeforeAdd >= forceWriteThreshold * 4);
+            writeBufferedOps(Long.MAX_VALUE, bufferedBytesBeforeAdd >= (long) forceWriteThreshold * FORCE_WRITE_MULTIPLIER);
         }
 
         final Translog.Location location;

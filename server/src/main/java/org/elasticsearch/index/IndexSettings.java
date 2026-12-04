@@ -444,7 +444,11 @@ public final class IndexSettings {
      */
     public static final Setting<ByteSizeValue> INDEX_TRANSLOG_GENERATION_THRESHOLD_SIZE_SETTING = Setting.byteSizeSetting(
         "index.translog.generation_threshold_size",
-        ByteSizeValue.of(64, ByteSizeUnit.MB),
+        // Benchmark-only: the system property overrides the default.
+        ByteSizeValue.parseBytesSizeValue(
+            System.getProperty("es.translog.generation_threshold_size_default", "64mb"),
+            "es.translog.generation_threshold_size_default"
+        ),
         /*
          * An empty translog occupies 55 bytes on disk. If the generation threshold is
          * below this, the flush thread can get stuck in an infinite loop repeatedly
